@@ -623,6 +623,21 @@ svg.ma-svg.fig{width:100%;height:auto}
 .rl-art.rl-blank{background:#141210}
 .tfig.tblank{display:block;width:100%;height:100%;background:linear-gradient(160deg,#2a2622,#1a1714)}
 
+/* off-gym card, warm-up list, exercise index */
+.card.og{border:1px solid rgba(232,113,42,.45)}
+.card.og .pfrow+.pfrow{margin-top:10px}
+.rl-wu label.cur span{color:#fff}
+.rl-wu label.cur{outline:2px solid var(--acc,#e8712a);outline-offset:2px;border-radius:10px}
+.rl-wu b{font-weight:700}
+.ixh{margin:18px 0 8px;font-size:15px}
+.ixl{display:flex;flex-direction:column;gap:6px}
+.ixrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;color:inherit;font:inherit;cursor:pointer}
+.ixfig{flex:0 0 64px;height:56px;border-radius:8px;overflow:hidden;background:#1a1714;display:block}
+.ixfig svg{width:100%;height:100%;display:block}
+.ixt{flex:1;display:flex;flex-direction:column;min-width:0}
+.ixt small{opacity:.75;font-size:12px}
+.ixt .ixd{color:var(--acc,#e8712a);opacity:1}
+
 </style>
 </head>
 <body>
@@ -681,11 +696,13 @@ const weekOf = i => (i < 48 ? Math.floor(i / 4) + 1 : 13 + Math.floor((i - 48) /
 const phaseOf = w => (w <= 4 ? 0 : w <= 8 ? 1 : w <= 12 ? 2 : 3);
 const LATE = { gym: [1, 4], mat: [2, 5, 6] };
 const DAYS = {
-  A: { s: 'U1', t: 'Upper 1', name: 'Chest · Back · Shoulders · Arms · heavy', items: ['B_mbpass', 'B_bench', 'B_pullup', 'U_cablerow', 'U_ohpress', 'B_inclcurl', 'U_pushdown', 'U_facepull', 'C_isocurl'] },
-  B: { s: 'L1', t: 'Legs 1', name: 'Quads + knee tendons', items: ['A_box', 'L_bsq', 'A_tbdl', 'A_bss', 'A_isoext', 'C_spanish', 'L_slegcurl', 'C_cph', 'A_neck'] },
-  C: { s: 'U2', t: 'Upper 2', name: 'Chest · Back · Shoulders · Arms · size', items: ['B_incpress', 'B_latpd', 'U_chestpress', 'B_row', 'U_latraise', 'U_hammer', 'U_ohext', 'U_extrot', 'B_wrist', 'U_farmer'] },
-  D: { s: 'L2', t: 'Legs 2', name: 'Deadlift · Hamstrings · Glutes · knee tendons', items: ['C_broad', 'L_bbdl', 'L_hipthrust', 'L_legpress', 'A_curl', 'L_slowext', 'C_revnordic', 'C_tib', 'L_farmer', 'D_neck', 'D_cond'] }
+  A: { s: 'U1', t: 'Upper 1', name: 'Back · Chest · Biceps · Triceps · heavy', items: ['B_bench', 'B_pullup', 'U_cablerow', 'B_inclcurl', 'U_pushdown', 'C_isocurl', 'U_facepull'] },
+  B: { s: 'L1', t: 'Legs 1', name: 'Quads · Posterior chain · Knee tendons', items: ['A_box', 'L_bsq', 'A_tbdl', 'A_bss', 'L_backext', 'A_isoext', 'C_spanish', 'L_slegcurl', 'L_revcrunch'] },
+  C: { s: 'U2', t: 'Upper 2', name: 'Back · Chest · Biceps · Triceps · size', items: ['B_incpress', 'B_latpd', 'U_chestpress', 'B_row', 'U_hammer', 'U_ohext', 'B_wrist', 'U_extrot'] },
+  D: { s: 'L2', t: 'Legs 2', name: 'Deadlift · Hamstrings · Glutes · Knee tendons', items: ['C_broad', 'L_bbdl', 'L_hipthrust', 'L_legpress', 'A_curl', 'L_slowext', 'C_revnordic', 'C_tib', 'L_farmer', 'L_deadbug', 'D_cond'] }
 };
+// optional extra upper day: done when you want, never blocks the plan
+const UPPER3 = ['U_epu', 'U_ohpress', 'U_latraise', 'U_farmer', 'C_cph'];
 const same3 = o => [o, o, o];
 const REACT = { n: 'Reaction drills', fig: 'sprawl', kind: 'drill', role: 'drill', mode: 'pick',
   p: same3({ s: 2, r: '5 reps', note: 'Random cue, each rep under 5 s, 30–60 s rest.' }),
@@ -781,6 +798,38 @@ const EX = {
     p: [{ s: 3, r: '8–10', lo: 8, hi: 10, rir: '2' }, { s: 3, r: '6–8', lo: 6, hi: 8, rir: '2' }, { s: 3, r: '6–8', lo: 6, hi: 8, rir: '1–2' }],
     how: ['Set the seat so the handles start level with your shoulders. Back flat on the pad.', 'Press up until your arms are straight.', 'Lower slowly back to shoulder level.'],
     avoid: 'Arching your back off the pad.', why: 'Shoulder size and pressing strength, with the machine keeping it steady.', q: 'machine shoulder press form' },
+  U_epu: { n: 'Explosive push-up', fig: 'clappush', kind: 'reps', role: 'power',
+    p: same3({ s: 3, r: '5 reps', note: 'Full rest. Every rep as fast as you can.' }),
+    how: ['Push-up position, hands under your shoulders.', 'Lower to an inch off the floor.', 'Push so hard your hands leave the floor. Land soft and go again.'],
+    avoid: 'Slow reps. If your hands stop leaving the floor, end the set.', why: 'Fast pushing power for framing and creating space. Needs no room.', q: 'explosive plyometric push up' },
+  L_backext: { n: '45° back extension', fig: null, kind: 'reps', role: 'acc',
+    p: same3({ s: 3, r: '12 reps', note: 'Hold a plate on your chest once 12 is easy.' }),
+    how: ['Hips on the pad, heels under the foot rollers, body in a straight line.', 'Hinge at your hips and lower your chest toward the floor.', 'Squeeze your glutes to come back up to a straight line. Stop there.'],
+    avoid: 'Arching past straight at the top. That loads your lower back, not your glutes.', why: 'Glutes and hamstrings: the back of your body that tucks your pelvis under.', q: '45 degree back extension glute focus' },
+  L_revcrunch: { n: 'Reverse crunch', fig: null, kind: 'reps', role: 'acc',
+    p: same3({ s: 3, r: '10 reps', note: 'Slow. Lower over 3 seconds.' }),
+    how: ['Lie on your back, knees bent up over your hips, arms by your sides.', 'Curl your knees to your chest so your hips lift off the floor.', 'Lower slowly until your lower back is flat again.'],
+    avoid: 'Swinging your legs to get your hips up.', why: 'Lower abs pull the front of your pelvis up: the opposite of a forward tilt.', q: 'reverse crunch form' },
+  L_deadbug: { n: 'Dead bug', fig: null, kind: 'reps', role: 'acc',
+    p: same3({ s: 3, r: '8 per side', note: 'Lower back stays pressed to the floor.' }),
+    how: ['On your back, arms to the ceiling, knees bent over your hips.', 'Reach one arm back and the opposite leg out, just above the floor.', 'Come back and switch sides. Your lower back never lifts.'],
+    avoid: 'Your lower back arching off the floor. Reach less far.', why: 'Deep abs that hold your pelvis in place while your limbs move.', q: 'dead bug exercise form' },
+  OG_hipflex: { n: 'Hip flexor stretch + glute squeeze', fig: null, kind: 'hold', role: 'acc', sides: 2, rest: 10,
+    p: same3({ s: 2, r: '30 s per side', t: 30, note: 'Squeeze the glute of the back leg the whole time.' }),
+    how: ['Half-kneel, back knee on a pad.', 'Squeeze the glute of the back leg and tuck your pelvis under.', 'Shift forward slightly until you feel the front of the back hip stretch.'],
+    avoid: 'Arching your lower back to go further.', why: 'Tight hip flexors pull your pelvis forward. This lets it sit level.', q: 'half kneeling hip flexor stretch glute squeeze' },
+  W_pullapart: { n: 'Band pull-apart', fig: null, kind: 'reps', role: 'acc', p: same3({ s: 2, r: '15 reps' }),
+    how: ['Hold a light band in front at shoulder height, arms straight.', 'Pull it apart until it touches your chest.', 'Control it back.'], avoid: 'Shrugging.', why: 'Wakes up the upper back and rear shoulders.', q: 'band pull apart' },
+  W_scappush: { n: 'Scap push-up', fig: null, kind: 'reps', role: 'acc', p: same3({ s: 2, r: '10 reps' }),
+    how: ['Plank on straight arms.', 'Let your chest sink between your shoulder blades.', 'Push the floor away to spread them apart. Arms stay straight.'], avoid: 'Bending your elbows.', why: 'Shoulder blade control for pressing.', q: 'scapular push up' },
+  W_wallslide: { n: 'Wall slide', fig: null, kind: 'reps', role: 'acc', p: same3({ s: 2, r: '10 reps' }),
+    how: ['Back against a wall, elbows bent, backs of your arms on the wall.', 'Slide your arms up the wall as far as you can.', 'Keep your back, elbows and hands touching the wall.'], avoid: 'Ribs flaring off the wall.', why: 'Overhead shoulder mobility.', q: 'wall slide shoulder' },
+  W_passthru: { n: 'Band shoulder pass-through', fig: null, kind: 'reps', role: 'acc', p: same3({ s: 2, r: '10 reps' }),
+    how: ['Wide grip on a band or stick in front of your hips.', 'Arms straight, take it up over your head and behind you.', 'Bring it back the same way. Widen your grip if your elbows bend.'], avoid: 'Bending your elbows.', why: 'Opens up the shoulders and chest.', q: 'band shoulder pass through' },
+  W_bridge: { n: 'Glute bridge', fig: null, kind: 'reps', role: 'acc', p: same3({ s: 2, r: '12 reps' }),
+    how: ['On your back, feet flat, knees bent.', 'Squeeze your glutes and lift your hips.', 'Hold 1 second, lower slowly.'], avoid: 'Arching your back to lift higher.', why: 'Switches the glutes on before leg work.', q: 'glute bridge' },
+  W_legswing: { n: 'Leg swings', fig: null, kind: 'reps', role: 'acc', p: same3({ s: 1, r: '10 each way, each leg' }),
+    how: ['Hold a wall or rack for balance.', 'Swing one leg forward and back, relaxed.', 'Go a little higher each swing. Switch legs.'], avoid: 'Rounding your back to swing higher.', why: 'Loosens the hips.', q: 'leg swings warm up' },
   U_cablerow: { n: 'Seated cable row', fig: 'cablerow', kind: 'lift', role: 'acc', inc: 2.5,
     p: [{ s: 3, r: '10', lo: 10, hi: 10, rir: '2' }, { s: 3, r: '8', lo: 8, hi: 8, rir: '2' }, { s: 3, r: '8', lo: 8, hi: 8, rir: '2' }],
     how: ['Sit tall, feet on the plate, knees soft. Grab the handle.', 'Pull it to your belly button. Squeeze your shoulder blades together.', 'Let it go forward slowly until your arms are straight.'],
@@ -933,11 +982,12 @@ const TESTS = {
   tbdl: { n: 'Trap bar deadlift test', unit: 'kg', fig: 'trapbar', clip: ['001_trap_bar_deadlift'], how: 'Work up to your heaviest clean set of 5, stopping with 1 rep left (RIR 1).', q: 'trap bar deadlift form' },
   bench: { n: 'Bench press test', unit: 'kg', fig: 'bench', clip: ['009_bench_press'], how: 'Work up to your heaviest clean set of 5, stopping with 1 rep left (RIR 1).', q: 'bench press form' },
   pullups: { n: 'Strict pull-up test', unit: 'reps', fig: 'pullup', clip: ['010_pull_up'], how: 'Max reps from a dead hang, chin over the bar every rep.', q: 'strict pull up form' },
+  epu: { n: 'Explosive push-up test', unit: 'reps', fig: 'clappush', how: 'Max explosive push-ups in a row. Count only reps where your hands leave the floor.', q: 'explosive push up test' },
   mbpass: { n: 'Med ball chest pass test', unit: 'm', fig: 'chestpass', clip: ['020_med_ball_chest_pass'], how: '4 kg ball, seated with your back against a wall. Best of 3.', q: 'seated medicine ball chest pass test' },
   hang: { n: 'Dead hang test', unit: 's', fig: 'deadhang', how: 'Hang from the bar with straight arms for as long as you can.', q: 'dead hang test' },
   row5: { n: '5-minute row or bike test', unit: 'm', fig: 'bike', how: 'Max distance in 5 minutes. Same machine every time.', q: '5 minute row test' }
 };
-const TEST_ORDER = ['broad', 'vert', 'ruler', 'tbdl', 'bench', 'pullups', 'mbpass', 'hang', 'row5'];
+const TEST_ORDER = ['broad', 'vert', 'ruler', 'tbdl', 'bench', 'pullups', 'epu', 'hang', 'row5'];
 const MEALS = [
   { n: 'Breakfast', food: '80 g oats cooked in 250 ml whole milk, 1 banana, 2 eggs, 2 tsp honey', kcal: 752, p: 32 },
   { n: 'Lunch', food: '110 g rice (dry weight), 110 g cooked chicken breast, 200 g vegetables, 2 tsp olive oil', kcal: 736, p: 45 },
@@ -945,7 +995,12 @@ const MEALS = [
   { n: 'Dinner', food: '350 g boiled potatoes, 110 g cooked lean beef, 150 g salad with 2 tsp olive oil, 1 orange', kcal: 745, p: 39 },
   { n: 'Before bed', food: '250 ml whole milk, 25 g mixed nuts, 4 small dates', kcal: 389, p: 14 }
 ];
-const WARMUP = ['5 min easy on a bike, rower or jump rope', 'Hip openers, upper-back rotations, shoulder circles: 5 each', 'Glute bridge × 10, band pull-apart × 15, dead bug × 6 per side', '2–3 lighter ramp-up sets of your first lift'];
+// warm-ups match the day: shoulders on upper days, hips and core on leg days
+const WARM_UP = [{ id: 'W_pullapart', d: '2 × 15' }, { id: 'W_scappush', d: '2 × 10' }, { id: 'W_wallslide', d: '2 × 10' }, { id: 'W_passthru', d: '2 × 10' }, { id: null, n: 'Ramp-up sets of your first lift', d: '2 light sets' }];
+const WARM_LEG = [{ id: 'OG_hipflex', n: 'Half-kneeling hip flexor stretch + glute squeeze', d: '2 × 30 s per side' }, { id: 'W_bridge', d: '2 × 12' }, { id: 'L_deadbug', d: '2 × 8 per side' }, { id: 'W_legswing', d: '10 each way' }, { id: null, n: 'Ramp-up sets of your first lift', d: '2 light sets' }];
+const WARMUP = WARM_LEG.map(w => w.n || w.id);
+function warmFor(plan) { return plan && (plan.dk === 'A' || plan.dk === 'C' || /Test day 2|Re-test 2/.test(plan.title || '')) ? WARM_UP : WARM_LEG; }
+function warmName(w) { return w.n || (EX[w.id] && EX[w.id].n) || ''; }
 const RED_FLAGS = ['Sharp joint pain', 'Pain above 3/10 the next morning', 'Elbow or knee pain that gets worse week to week', 'Numbness or pins and needles in the hands', 'Neck pain or headaches after neck work', 'Chest pain or breathlessness'];
 const vidUrl = (c, real) => 'v/' + c + (real ? '_r' : '_s') + '.mp4';
 const posterUrl = c => 'p/' + c + '.jpg';
@@ -1414,6 +1469,7 @@ const HOME_SAME = {
   C_revnordic: 'Kneel on a pillow or folded towel.', C_tib: 'Back against any wall.',
   C_spanish: 'Needs a band. No band: a wall sit for the same time.', C_cph: 'Top leg on a couch or bed.',
   D_tgu: 'Use the backpack, or a shoe balanced on your fist.',
+  L_backext: 'Floor version: lie face down, squeeze your glutes and lift chest and legs. 3 × 12.', L_revcrunch: 'Same on the floor.', L_deadbug: 'Same on the floor.', U_epu: 'Same at home.', OG_hipflex: 'Kneel on a pillow.',
   U_facepull: 'Band tied to a door handle at face height.', U_extrot: 'Use a filled water bottle.', U_farmer: 'Carry two heavy bags or filled backpacks.', L_farmer: 'Carry two heavy bags or filled backpacks.', L_legpress: 'Backpack squats instead: 3 × 15.', L_slowext: 'Sit on a table, backpack hooked on your ankles.',
   U_ohpress: 'Press the backpack or two filled water bottles.', U_pushdown: 'Band over a door. No band: close-grip push-ups.', U_latraise: 'Two filled water bottles.', U_hammer: 'Water bottles or the backpack.', U_ohext: 'Hold the backpack overhead with both hands.', L_hipthrust: 'Shoulders on the couch, backpack on your hips.'
 };
@@ -2163,6 +2219,66 @@ Object.assign(MT, {
 });
 Object.assign(G_ALIAS, { L_farmer: 'U_farmer', H_L_bsq: 'H_C_fsq', H_L_bbdl: 'H_A_tbdl', H_L_slegcurl: 'H_A_curl', H_U_cablerow: 'H_B_row', H_U_chestpress: 'H_B_incpress' });
 
+/* ---- warm-up and posterior-chain animations ---- */
+const mplank = (x, y, T) => ({ hip: [x, y], T, Hd: 6, L1: { ik: [x - 80, 184], f: 330 }, L2: { ik: [x - 84, 184], f: 330 }, A1: { ik: [x + 44, 184] }, A2: { ik: [x + 40, 184] } });
+const WALL = [{ k: 'line', x1: 128, y1: 16, x2: 128, y2: 186, cls: 'eqs' }];
+MA.w_pullapart = { name: 'Band pull-apart', ph: [
+  { w: 'Arms out front', p: mstand(150, { ik: [200, 68] }, { ik: [196, 70] }), tt: 500, hold: 300, cut: true, hi: ['A1', 'A2'], c: 'Light band, arms straight at shoulder height.' },
+  { w: 'Pull apart', p: mstand(150, { ik: [161, 74] }, { ik: [158, 76] }), tt: 700, hold: 500, hi: ['A1', 'A2', 'S'], arr: [{ at: 'S', dx: 10, dy: -14, ang: 180, len: 16 }], c: 'Hands go out to your sides until the band touches your chest. Squeeze your shoulder blades.' },
+  { w: 'Back', p: mstand(150, { ik: [200, 68] }, { ik: [196, 70] }), tt: 700, hold: 150, c: 'Control it back.' }] };
+MA.w_scappush = { name: 'Scap push-up', ph: [
+  { w: 'Plank', p: mplank(150, 145, 9), tt: 500, hold: 300, cut: true, c: 'Straight arms, body in a line.' },
+  { w: 'Sink', p: mplank(150, 148, 2), tt: 600, hold: 300, hi: ['S'], arr: [{ at: 'S', dy: -4, ang: 270, len: 14 }], c: 'Let your chest sink between your shoulder blades.' },
+  { w: 'Push', p: mplank(150, 143, 12), tt: 600, hold: 400, hi: ['S'], arr: [{ at: 'S', dy: 4, ang: 90, len: 14 }], c: 'Push the floor away. Arms stay straight.' }] };
+MA.w_wallslide = { name: 'Wall slide', eq: WALL, ph: [
+  { w: 'Arms on the wall', p: Object.assign(mstand(142, [200, 92], [204, 94]), { Hd: -4 }), tt: 500, hold: 300, cut: true, hi: ['A1', 'A2'], c: 'Back, elbows and hands on the wall.' },
+  { w: 'Slide up', p: Object.assign(mstand(142, [96, 94], [98, 96]), { Hd: -4 }), tt: 900, hold: 400, hi: ['A1', 'A2'], c: 'Slide up as far as you can. Everything stays touching.' },
+  { w: 'Down', p: Object.assign(mstand(142, [200, 92], [204, 94]), { Hd: -4 }), tt: 800, hold: 150, c: 'Slide back down.' }] };
+MA.w_passthru = { name: 'Band pass-through', ph: [
+  { w: 'Band in front', p: mstand(150, [290, 290], [294, 294]), tt: 400, hold: 250, cut: true, hi: ['A1', 'A2'], c: 'Wide grip, arms straight.' },
+  { w: 'Over', p: mstand(150, [20, 20], [24, 24]), tt: 450, hold: 0, hi: ['A1', 'A2'], c: 'Straight arms up and over your head.' },
+  { w: 'Over', p: mstand(150, [100, 100], [104, 104]), tt: 450, hold: 0, hi: ['A1', 'A2'], c: 'Straight arms up and over your head.' },
+  { w: 'Behind', p: mstand(150, [180, 180], [184, 184]), tt: 450, hold: 0, hi: ['A1', 'A2'], c: 'Down behind you.' },
+  { w: 'Behind', p: mstand(150, [235, 235], [239, 239]), tt: 450, hold: 300, hi: ['A1', 'A2'], c: 'Then bring it back the same way.' },
+  { w: 'Back over', p: mstand(150, [100, 100], [104, 104]), tt: 700, hold: 0, c: 'Back over the top.' },
+  { w: 'Back over', p: mstand(150, [290, 290], [294, 294]), tt: 700, hold: 150, c: 'Back over the top.' }] };
+MA.w_hipflex = { name: 'Hip flexor stretch', ph: [
+  { w: 'Half-kneel', p: mlunge(124, [245, 330], [241, 334], 90), tt: 500, hold: 300, cut: true, hi: ['L2'], c: 'Back knee down, hands on your hips.' },
+  { w: 'Squeeze + tuck', p: mlunge(128, [245, 330], [241, 334], 94), tt: 600, hold: 400, hi: ['H', 'L2'], c: 'Squeeze the glute of the back leg. Tuck your pelvis under.' },
+  { w: 'Shift forward', p: mlunge(136, [245, 330], [241, 334], 92), tt: 700, hold: 1200, hi: ['H', 'L2'], arr: [{ at: 'H', dx: -14, dy: 4, ang: 0, len: 16 }], c: 'Small shift forward. Feel the front of the back hip stretch. Hold 30 s.' }] };
+MA.w_bridge = { name: 'Glute bridge', ph: P_BRIDGE };
+MA.w_deadbug = { name: 'Dead bug', ph: P_DBUG };
+MA.w_legswing = { name: 'Leg swings', ph: [
+  { w: 'Swing forward', p: Object.assign(mstand(150, [10, 60], [268, 268]), { L1: [330, 312, 20], L2: [270, 270, 0] }), tt: 600, hold: 0, cut: true, hi: ['L1'], c: 'Hold a wall. Swing one leg forward, relaxed.' },
+  { w: 'Swing back', p: Object.assign(mstand(150, [10, 60], [268, 268]), { L1: [232, 250, 330], L2: [270, 270, 0] }), tt: 650, hold: 0, hi: ['L1'], c: 'And back. A little higher each time.' },
+  { w: 'Swing forward', p: Object.assign(mstand(150, [10, 60], [268, 268]), { L1: [330, 312, 20], L2: [270, 270, 0] }), tt: 650, hold: 100, hi: ['L1'], c: '10 each way, then switch legs.' }] };
+const BEXT_EQ = [{ k: 'line', x1: 150, y1: 120, x2: 118, y2: 186, cls: 'eqs' }, { k: 'line', x1: 92, y1: 170, x2: 84, y2: 186, cls: 'eqs' }, { k: 'pad', at: 'H', dx: 4, dy: 6, r: 7 }, { k: 'pad', at: 'N1', dx: 4, dy: 4, r: 5 }];
+const mbext = T => ({ hip: [150, 110], T, Hd: T > 200 ? 30 : 0, L1: [225, 225, 315], L2: [227, 227, 317], A1: [T + 190, T + 20], A2: [T + 186, T + 24] });
+MA.x_backext = { name: '45° back extension', eq: BEXT_EQ, ph: [
+  { w: 'Straight line', p: mbext(45), tt: 500, hold: 300, cut: true, hi: ['H'], c: 'Hips on the pad, body in a straight line.' },
+  { w: 'Hinge down', p: mbext(300), tt: 1100, hold: 200, hi: ['H'], c: 'Hinge at your hips. Back stays flat.' },
+  { w: 'Glutes up', p: mbext(45), tt: 800, hold: 500, hi: ['H', 'L1'], arr: [{ at: 'H', dx: 8, dy: -8, ang: 45, len: 16 }], c: 'Squeeze your glutes to come up. Stop at straight. No arching.' }] };
+const mrcr = (hip, T, L1, L2) => ({ hip, T, Hd: 0, A1: [358, 0], A2: [354, 4], L1, L2 });
+MA.x_revcrunch = { name: 'Reverse crunch', ph: [
+  { w: 'Knees up', p: mrcr([170, 176], 180, [90, 0, 90], [88, 358, 88]), tt: 500, hold: 300, cut: true, c: 'On your back, knees over your hips, arms by your sides.' },
+  { w: 'Curl up', p: mrcr([166, 166], 196, [128, 40, 120], [126, 38, 118]), tt: 700, hold: 400, hi: ['H'], arr: [{ at: 'H', dy: 10, ang: 90, len: 14 }], c: 'Curl your knees to your chest. Hips lift off the floor.' },
+  { w: 'Lower slow', p: mrcr([170, 176], 180, [90, 0, 90], [88, 358, 88]), tt: 1300, hold: 200, c: 'Lower over 3 seconds until your back is flat.' }] };
+Object.assign(MA_FOR, { L_backext: 'x_backext', L_revcrunch: 'x_revcrunch', L_deadbug: 'w_deadbug', OG_hipflex: 'w_hipflex', W_pullapart: 'w_pullapart', W_scappush: 'w_scappush', W_wallslide: 'w_wallslide', W_passthru: 'w_passthru', W_bridge: 'w_bridge', W_legswing: 'w_legswing' });
+Object.assign(G, {
+  U_epu: { mus: 'Chest, the back of your arms (triceps) and the front of your shoulders. Trains you to push FAST.', steps: ['Get into a push-up position, hands under your shoulders.', 'Body straight like a plank.', 'Lower until your chest is an inch off the floor.', 'Push the floor away as hard as you can so your hands leave the ground.', 'Land with soft elbows.', 'Go straight into the next rep.'] },
+  L_backext: { mus: 'Your bum (glutes) and the back of your thighs (hamstrings). Your lower back just holds still.', steps: ['Set the pad so your hips rest on it and your waist can bend over the edge.', 'Hook your heels under the foot rollers.', 'Cross your arms on your chest.', 'Bend at your hips and lower your chest toward the floor, back flat.', 'Squeeze your bum hard to lift back up.', 'Stop when your body is a straight line. Don’t lean back further.'] },
+  L_revcrunch: { mus: 'Your lower abs. They pull the front of your pelvis up.', steps: ['Lie on your back, arms flat by your sides.', 'Lift your knees so they are above your hips, bent at 90°.', 'Breathe out and curl your knees toward your chest.', 'Your hips lift a little off the floor.', 'Lower slowly, counting 1, 2, 3.', 'Stop when your lower back is flat on the floor again.'] },
+  L_deadbug: { mus: 'Your deep belly muscles that keep your lower back and pelvis steady.', steps: ['Lie on your back. Arms straight up to the ceiling.', 'Knees bent at 90°, above your hips.', 'Press your lower back into the floor.', 'Slowly reach one arm back and the opposite leg out straight.', 'Stop just above the floor, then bring them back.', 'Switch sides. Your lower back never lifts.'] },
+  OG_hipflex: { mus: 'Stretches the front of your hip (hip flexors) while your glute switches on.', steps: ['Kneel on one knee on a soft pad, other foot flat in front.', 'Put your hands on your hips.', 'Squeeze the bum of the leg that is kneeling.', 'Tuck your tailbone under, like zipping up tight jeans.', 'Shift your hips forward a little until you feel a stretch at the front of the back hip.', 'Hold 30 seconds. Switch sides.'] },
+  W_pullapart: { mus: 'Upper back and the back of your shoulders.', steps: ['Hold a light band in both hands.', 'Arms straight in front at shoulder height.', 'Pull the band apart until it touches your chest.', 'Squeeze your shoulder blades together.', 'Let it come back slowly.'] },
+  W_scappush: { mus: 'The muscles that move your shoulder blades.', steps: ['Get into a plank on straight arms.', 'Keep your elbows straight the whole time.', 'Let your chest sink down between your shoulder blades.', 'Push the floor away so your upper back rounds up.', 'Repeat slowly.'] },
+  W_wallslide: { mus: 'Shoulders and upper back: helps your arms go overhead.', steps: ['Stand with your back against a wall, feet a little forward.', 'Put the backs of your arms on the wall, elbows bent like goal posts.', 'Slide your arms up the wall.', 'Keep your back, elbows and hands touching the wall.', 'Slide back down.'] },
+  W_passthru: { mus: 'Opens up your shoulders and chest.', steps: ['Hold a band or a stick with a very wide grip.', 'Start with it in front of your hips, arms straight.', 'Lift it up over your head and down behind you.', 'Keep your arms straight.', 'Bring it back the same way.', 'If your elbows bend, grip wider.'] },
+  W_bridge: { mus: 'Your bum (glutes).', steps: ['Lie on your back, knees bent, feet flat.', 'Squeeze your bum.', 'Lift your hips until your body is straight from knees to shoulders.', 'Hold 1 second.', 'Lower slowly.'] },
+  W_legswing: { mus: 'Loosens your hips and the back of your legs.', steps: ['Stand side-on to a wall and hold it.', 'Swing the outside leg forward and back.', 'Keep it relaxed. Go a little higher each time.', '10 swings, then switch legs.'] }
+});
+Object.assign(MT, { U_epu: 'Chest · Triceps · Speed', L_backext: 'Glutes · Hamstrings', L_revcrunch: 'Lower abs · Pelvic tilt', L_deadbug: 'Deep abs · Pelvic tilt', OG_hipflex: 'Hip flexors · Glutes', W_pullapart: 'Upper back', W_scappush: 'Shoulder blades', W_wallslide: 'Shoulders', W_passthru: 'Shoulders · Chest', W_bridge: 'Glutes', W_legswing: 'Hips' });
+
 /* ================= storage + sync ================= */
 const LS_KEY = 'tigerCoach:v1';
 const store = { docs: {} };
@@ -2340,7 +2456,7 @@ function sessionPlan(idx) {
   if (isLate(idx)) {
     const k = idx - 48;
     if (k === 2) { plan.title = 'Re-test 1'; plan.name = 'Jumps, reaction, deadlift'; plan.kind = 'test'; ['broad', 'vert', 'ruler', 'tbdl'].forEach(addTest); addFB(FB[3]); addFB(FB[4]); }
-    else if (k === 3) { plan.title = 'Re-test 2'; plan.name = 'Upper body and engine'; plan.kind = 'test'; ['mbpass', 'bench', 'pullups', 'hang', 'row5'].forEach(addTest); }
+    else if (k === 3) { plan.title = 'Re-test 2'; plan.name = 'Upper body and engine'; plan.kind = 'test'; ['epu', 'bench', 'pullups', 'hang', 'row5'].forEach(addTest); }
     else { plan.title = 'Full body ' + (k + 1); plan.name = 'Keep your strength while the mat comes first'; FB.forEach(addFB); }
     return plan;
   }
@@ -2349,7 +2465,7 @@ function sessionPlan(idx) {
     const p = idx - 44;
     f.early = false; f.deload = false;
     if (p === 0) { plan.title = 'Test day 1'; plan.name = 'Jumps, reaction, deadlift'; plan.kind = 'test'; ['broad', 'vert', 'ruler', 'tbdl'].forEach(addTest); add('A_neck'); }
-    else if (p === 1) { plan.title = 'Test day 2'; plan.name = 'Upper body tests'; plan.kind = 'test'; ['mbpass', 'bench', 'pullups', 'hang'].forEach(addTest); }
+    else if (p === 1) { plan.title = 'Test day 2'; plan.name = 'Upper body tests'; plan.kind = 'test'; ['epu', 'bench', 'pullups', 'hang'].forEach(addTest); }
     else if (p === 2) { plan.title = 'Light day'; plan.name = 'Upper 2 at half the sets'; plan.kind = 'light'; DAYS.C.items.forEach(id => add(id, { light: true })); }
     else { plan.title = 'Test day 4'; plan.name = 'Conditioning test'; plan.kind = 'test'; addTest('row5'); add('MOB'); }
     return plan;
@@ -2360,7 +2476,7 @@ function sessionPlan(idx) {
   const day = store.docs['d' + todayStr()];
   plan.autoBad = !!(day && day.sl != null && day.sl > 0 && day.sl < 6);
   f.bad = sd && sd.bad != null ? !!sd.bad : plan.autoBad;
-  if (idx === 0) ['mbpass', 'pullups'].forEach(addTest);
+  if (idx === 0) ['epu', 'pullups'].forEach(addTest);
   if (idx === 1) ['broad', 'vert', 'ruler'].forEach(addTest);
   for (const id of DAYS[dk].items) {
     if (id === 'D_cond') {
@@ -2525,15 +2641,15 @@ function sessionReels(plan) {
   list.push({ t: 'end' });
   return list;
 }
-function warmDone(idx) { const sd = store.docs['s' + idx]; return !!(sd && Array.isArray(sd.wu) && WARMUP.every((_, i) => sd.wu[i])); }
+function warmDone(idx, plan) { const sd = store.docs['s' + idx]; if (!(sd && Array.isArray(sd.wu))) return false; const W = warmFor(plan || sessionPlan(idx)); return W.every((_, i) => sd.wu[i]); }
 function reelDone(plan, r) {
-  if (r.t === 'warm') return warmDone(plan.idx);
+  if (r.t === 'warm') return warmDone(plan.idx, plan);
   if (r.t === 'ex' || r.t === 'test') return itemDone(plan, r.it);
   return false;
 }
 function firstOpenReel(plan, list) {
   const prog = planProgress(plan);
-  if (!prog.done && !warmDone(plan.idx)) return 0;
+  if (!prog.done && !warmDone(plan.idx, plan)) return 0;
   for (let n = 1; n < list.length - 1; n++) if (!reelDone(plan, list[n])) return n;
   return list.length - 1;
 }
@@ -2554,7 +2670,7 @@ function thumbHTML(clips, fig, label, id) {
 function tileHTML(plan, r, n) {
   const done = reelDone(plan, r);
   let clips = [], fig = null, sub = '', cue = '';
-  if (r.t === 'warm') { fig = '@warmup'; sub = '10 min'; }
+  if (r.t === 'warm') { const W = warmFor(plan); fig = '@' + (MA_FOR[W[0].id] || 'warmup'); sub = (W === WARM_UP ? 'Upper' : 'Legs') + ' · 8 min'; }
   else if (r.t === 'test') { clips = clipsOf(r.it); fig = TESTS[r.it.test].fig; sub = 'Test'; }
   else {
     const e = EX[r.it.id]; clips = e.clip || []; fig = e.fig;
@@ -2613,6 +2729,25 @@ function weekPattern(gym, mat) {
     return `<div class="wd ${cls}"><span>${DOWS[d]}</span><b>${what}</b></div>`;
   }).join('');
 }
+// every exercise in the plan, grouped the way you train them
+function exDaysTxt(id) {
+  const where = [];
+  for (const k of DAY_KEYS) if (DAYS[k].items.includes(id)) where.push(DAYS[k].t);
+  if (UPPER3.includes(id)) where.push('Upper 3');
+  if (WARM_UP.some(w => w.id === id)) where.push('Upper warm-up');
+  if (WARM_LEG.some(w => w.id === id)) where.push('Leg warm-up');
+  if (id === 'OG_hipflex' || id === 'A_neck') where.push('Off-gym');
+  return where.join(' · ');
+}
+function exIndexHTML() {
+  const groups = DAY_KEYS.map(k => [`${DAYS[k].t} · ${DAYS[k].name}`, DAYS[k].items.filter(id => id !== 'D_cond')])
+    .concat([['Upper 3 · optional', UPPER3], ['Upper warm-up', WARM_UP.filter(w => w.id).map(w => w.id)], ['Leg warm-up', WARM_LEG.filter(w => w.id).map(w => w.id)], ['Off-gym', ['OG_hipflex', 'A_neck']]]);
+  const n = new Set(groups.flatMap(g => g[1])).size;
+  const rows = ids => ids.map(id => { const e = EX[id], k = maKeyFor(id, e.fig);
+    return `<button class="ixrow" data-act="ix-open" data-ex="${id}"><span class="ixfig">${k ? maStill(k) : ''}</span><span class="ixt"><b>${esc(e.n)}</b><small>${esc(tagsOf(id) || '')}</small><small class="ixd">${esc(exDaysTxt(id))}</small></span><span aria-hidden="true">›</span></button>`; }).join('');
+  return `<h2>Exercise index</h2><p class="small muted">${n} exercises. Tap one to watch it, with how to do it and the muscles it works.</p>` +
+    groups.map(g => `<h3 class="ixh">${esc(g[0])}</h3><div class="ixl">${rows(g[1])}</div>`).join('');
+}
 function viewPlan() {
   const st = S(), next = nextIdx();
   const doneCount = Object.keys(st.done).length;
@@ -2640,6 +2775,7 @@ function viewPlan() {
     return `<section class="card"><div class="card-top"><h3>${DAYS[dk].t} · ${esc(DAYS[dk].name)}</h3><button class="btn sm ghost" data-act="rp-lib" data-d="${dk}">Watch all</button></div><div class="libs">${items}</div></section>`;
   }).join('');
   return heroHTML('Your 14 weeks', 'The plan', `${doneCount} of ${TOTAL} gym sessions done`, '4 gym days + 2 mat sessions a week. Tap a session or an exercise.', null) +
+    `<section class="card ixcard"><div class="card-top"><h3>Exercise index</h3><button class="btn sm pri" data-act="ix">Open</button></div><p class="small muted" style="margin:0">Every exercise with its animation, muscles and how to do it.</p></section>` +
     `<section class="card"><h3>Your week</h3><div class="week7">${weekPattern(st.days, st.mat)}</div>
       <p class="small muted" style="margin-top:8px"><b>U1, U2</b> = Upper 1 and 2: chest, back, shoulders, arms. <b>L1, L2</b> = Legs 1 (quads) and Legs 2 (hamstrings and glutes). Every muscle twice a week.</p>
       <p class="small muted" style="margin-top:10px">Weeks 13–14: mat 3× a week, gym 2× full body.</p><div class="week7">${weekPattern(LATE.gym, LATE.mat)}</div></section>
@@ -2742,7 +2878,29 @@ function notesHTML(notes) {
   const one = n => `<section class="banner ${n.k || 'info'}"><b>${esc(n.t)}</b>${n.h}</section>`;
   return one(notes[0]) + (notes.length > 1 ? `<details class="more-notes"><summary>${notes.length - 1} more note${notes.length > 2 ? 's' : ''} for today</summary>${notes.slice(1).map(one).join('')}</details>` : '');
 }
-function viewToday() {
+// done away from the gym, shown first on Today: pelvic floor and hip flexors daily, neck on leg days, reaction drills on mat days
+function offGymCard(kind, legDay) {
+  const d = store.docs['d' + todayStr()] || {}, t = d.tasks || {};
+  const row = (id, name, sub, act) => `<div class="pfrow"><button class="pf-txt" data-act="og-how" data-ex="${id}"><b>${esc(name)}${t[id] ? ' ✓' : ''}</b><small>${esc(sub)}</small></button>${act}</div>`;
+  let h = pfRow();
+  h += row('OG_hipflex', 'Hip flexor stretch + glute squeeze', t.OG_hipflex ? 'Done for today' : '2 × 30 s per side · 2 min · daily',
+    `<button class="btn sm ${t.OG_hipflex ? 'ghost' : 'pri'}" data-act="tu-timer" data-ex="OG_hipflex">${t.OG_hipflex ? 'Again' : 'Start'}</button>`);
+  if (legDay) h += row('A_neck', 'Neck, 4 directions', t.A_neck ? 'Done for today' : '2 × 15 each way · at home · leg days',
+    `<button class="btn sm ${t.A_neck ? 'ghost' : 'pri'}" data-act="task" data-k="A_neck" aria-pressed="${!!t.A_neck}">${t.A_neck ? 'Undo' : 'Done'}</button>`);
+  if (kind === 'mat') h += `<div class="pfrow"><button class="pf-txt" data-act="rp-react"><b>Reaction drills${t.react ? ' ✓' : ''}</b><small>${t.react ? 'Done for today' : '4 sets × 5 reps · before class'}</small></button><button class="btn sm ${t.react ? 'ghost' : 'pri'}" data-act="react-mat">${t.react ? 'Again' : 'Start'}</button></div>`;
+  return `<section class="card og"><div class="card-top"><h3>Off-gym · do first</h3><span class="small muted">before today’s schedule</span></div>${h}</section>`;
+}
+// optional Upper 3: never part of the 52 sessions, just tick it when you do it
+function upper3Card() {
+  const d = store.docs['d' + todayStr()] || {}, on = !!(d.tasks && d.tasks.u3), ph = curPhase();
+  const tiles = UPPER3.map((id, i) => { const e = EX[id], p = e.p[ph] || e.p[0];
+    return `<button class="tile" data-act="rp-u3" data-n="${i}" aria-label="${esc(e.n)}">${thumbHTML(e.clip, e.fig, e.n, id)}<span class="tn">${i + 1}</span><span class="tl"><b>${esc(e.n)}</b><small>${p.s} × ${esc(p.r)}</small></span></button>`; }).join('');
+  return `<section class="card"><div class="card-top"><h3>Upper 3 · optional</h3><span class="small muted">${on ? '✓ done today' : '45 min · when you feel like it'}</span></div>
+    <p class="small muted" style="margin-top:0">Shoulders, grip, groin and fast pushing. Do the upper warm-up first. Skipping it costs you nothing.</p><div class="tiles">${tiles}</div>
+    <div class="row-btns"><button class="btn${on ? '' : ' pri'}" data-act="task" data-k="u3" aria-pressed="${on}">${on ? 'Undo' : 'Mark Upper 3 done'}</button></div></section>`;
+}
+function viewToday() { return viewTodayInner(); }
+function viewTodayInner() {
   const st = S();
   const now = appNow(), today = ymd(now), dow = now.getDay();
   if (ui.force && ui.force !== today) ui.force = null;
@@ -2753,13 +2911,15 @@ function viewToday() {
   const d = store.docs['d' + today] || {};
   const inProgress = !!(sd && sd.started === today);
   const lab = 'Today · ' + DOWN[dow];
-  if (doneToday != null && !ui.force && !inProgress) return viewDone(+doneToday, next, lab);
-  if (inProgress || ui.force || d.asGym) return viewSession(next, lab);
-  if (d.asMat) return viewMat(next, dow, lab);
-  if (d.restToday) return viewRest(next, dow, lab);
-  if (matDays(next).includes(dow)) return viewMat(next, dow, lab);
-  if (gymDays(next).includes(dow)) return viewSession(next, lab);
-  return viewRest(next, dow, lab);
+  const legOf = i => { const p = sessionPlan(i); return p.dk === 'B' || p.dk === 'D'; };
+  const og = (k, i) => offGymCard(k, i != null && legOf(i));
+  if (doneToday != null && !ui.force && !inProgress) return og('done', +doneToday) + viewDone(+doneToday, next, lab);
+  if (inProgress || ui.force || d.asGym) return og('gym', next) + viewSession(next, lab);
+  if (d.asMat) return og('mat') + viewMat(next, dow, lab);
+  if (d.restToday) return og('rest') + viewRest(next, dow, lab);
+  if (matDays(next).includes(dow)) return og('mat') + viewMat(next, dow, lab);
+  if (gymDays(next).includes(dow)) return og('gym', next) + viewSession(next, lab);
+  return og('rest') + viewRest(next, dow, lab);
 }
 function viewComplete() {
   return todayCard({ lab: 'Program complete', title: '14 weeks done', sub: 'Every session. Compare your numbers in Goals.', btn: '<a class="btn big pri" href="#goals">See my goals</a>' }) +
@@ -2790,7 +2950,7 @@ function viewRest(next, dow, lab) {
   const notes = [];
   if (!st.days.length) notes.push({ k: 'warn', t: 'No gym days set', h: 'Pick your 4 gym days and 2 mat days in Setup.<div class="row-btns"><a class="btn sm" href="#setup">Open Setup</a></div>' });
   return todayCard({ lab, title: 'Rest day', sub: d.restToday ? 'You chose to rest today. Your session waits.' : 'No training. Eat, sleep, recover.', tags: [[nextLine(next, dow).replace('Next gym session: ', 'Next: '), '']] }) +
-    notesHTML(notes) + calCard() + basicsCard() + (between || d.restToday ? topupTiles() : '');
+    notesHTML(notes) + upper3Card() + calCard() + basicsCard() + (between || d.restToday ? topupTiles() : '');
 }
 function matTiles(keys) {
   return keys.map(k => {
@@ -2835,7 +2995,7 @@ function viewMat(next, dow, lab) {
       <div class="row-btns"><button class="btn" data-act="rp-mat" data-n="0">▶ Watch all ${MAT_ORDER.length} drills</button></div></section>`;
   }
   return todayCard({ lab, title: 'Mat day', sub: where === 'home' ? 'Solo grappling at home · 35 min' : 'BJJ or grappling class · 60–90 min', btn: seg }) +
-    body + reactCard(d) + log + rules + calCard() + basicsCard();
+    body + log + rules + calCard() + basicsCard();
 }
 // Compact daily check-in. Meals and protein live in the Food tab.
 function basicsCard() {
@@ -2853,7 +3013,6 @@ function basicsCard() {
       <button class="chip${d.cr ? ' on' : ''}" data-act="creatine" aria-pressed="${!!d.cr}">${d.cr ? '✓ ' : ''}Creatine</button>
     </div>
     ${slp != null && slp > 0 && slp < 7 ? '<p class="small" style="color:var(--warn);margin:8px 0 0">Under 7 hours. Aim for 8–9 tonight.</p>' : ''}
-    ${pfRow()}
     <a class="ci-food" href="#food"><span>Protein today</span><b>${Math.round(tot.p)} / ${PROTEIN_TARGET} g</b><span class="mini"><i style="width:${pc}%"></i></span><span aria-hidden="true">›</span></a>
     ${wl ? `<p class="wline">${esc(wl)}</p>` : ''}</section>`;
 }
@@ -3128,7 +3287,7 @@ function viewGoals() {
       lift('A_tbdl', 'tbdl', 'Trap bar deadlift (estimated max)', 0.2), lift('B_bench', 'bench', 'Bench press (estimated max)', 0.15), lift('L_bsq', null, 'Back squat (estimated max)', 0.2),
       { n: 'Strict pull-ups', unit: 'reps', start: pu.start, now: pu.now, target: pu.start != null ? pu.start + 3 : null, how: 'Do the pull-up test to set a start (week 1, Upper 1).', moved: pu.retested, wait: 'Re-test in week 12' }] },
     { n: 'Explosive power', why: 'Turning strength into speed: faster shots, sprawls and escapes.', rows: [
-      test('broad', 'Broad jump', 0.05, 'cm'), test('vert', 'Vertical jump', 0.05, 'cm'), test('mbpass', 'Med ball chest pass', 0.08, 'm', 1)] },
+      test('broad', 'Broad jump', 0.05, 'cm'), test('vert', 'Vertical jump', 0.05, 'cm'), test('epu', 'Explosive push-ups', 0.2, 'reps')] },
     { n: 'Reaction speed', why: 'Reacting first to a shot, a grip or an opening.', rows: [test('ruler', 'Ruler drop (lower is faster)', 0.15, 'cm', 1, true)] },
     { n: 'Muscle gain', why: 'Adding muscle steadily without getting soft: 0.2–0.3 kg a week.', rows: [
       { n: 'Bodyweight (7-day average)', unit: 'kg', dec: 1, start: bw.start, now: bw.now, target: bw.start != null ? bw.start + 3 : null, how: 'Weigh in every morning on the Today screen.', moved: bw.n > 7, wait: 'Needs a week of weigh-ins' }] },
@@ -3565,7 +3724,7 @@ const NO_MEDIA = true;
 function reelMediaHTML(r) {
   if (NO_MEDIA) {
     if (r.t === 'end') return `<div class="rl-art end" data-act="rp-min"><div class="rl-big">Finish</div></div>`;
-    if (r.t === 'warm') return `<div class="rl-art rl-ma" data-act="rp-min">${maStage('warmup', { cue: true })}</div>`;
+    if (r.t === 'warm') { const wk = RP.plan ? warmArtKey(RP.plan) : 'warmup'; return `<div class="rl-art rl-ma" data-act="rp-min">${maStage(wk || 'warmup', { cue: true })}</div>`; }
     const it0 = reelItem(r);
     if (!it0) return `<div class="rl-art rl-blank" data-act="rp-min"></div>`;
     const md = !it0.test && it0.id && it0.id.startsWith('MD_') ? it0.id.slice(3) : null;
@@ -3704,11 +3863,20 @@ function testInfo(r, n, plan) {
     <button class="rl-tags" data-act="how" data-test="${it.test}"><u>How to do the test</u></button>
     ${tb ? `<div class="rl-acts">${tb}</div>` : ''}`;
 }
+// which warm-up move to animate: the first one not ticked yet
+function warmCur(plan) { const W = warmFor(plan), wu = ((store.docs['s' + plan.idx] || {}).wu) || []; const i = W.findIndex((_, k) => !wu[k]); return i < 0 ? 0 : i; }
+function warmArtKey(plan) {
+  const W = warmFor(plan), w = W[warmCur(plan)];
+  if (w.id) return MA_FOR[w.id];
+  const first = plan.items.find(it => !it.test && EX[it.id]);
+  return first ? maKeyFor(first.id, EX[first.id].fig) : MA_FOR[W[0].id];
+}
 function warmInfo(plan) {
   const sd = store.docs['s' + plan.idx] || {};
   const wu = sd.wu || [];
-  return `<div class="rl-lab">Before you start</div><h2 class="rl-n">Warm-up · 10 min</h2>
-    <div class="rl-wu">${WARMUP.map((w, i) => `<label><input type="checkbox" data-act="wu" data-i="${i}" ${wu[i] ? 'checked' : ''}><span>${esc(w)}</span></label>`).join('')}</div>
+  const W = warmFor(plan), cur = warmCur(plan);
+  return `<div class="rl-lab">Before you start · ${W === WARM_UP ? 'upper-body' : 'leg'} warm-up</div><h2 class="rl-n">Warm-up · 8 min</h2>
+    <div class="rl-wu">${W.map((w, i) => `<label class="${i === cur && !wu[i] ? 'cur' : ''}"><input type="checkbox" data-act="wu" data-i="${i}" ${wu[i] ? 'checked' : ''}><span><b>${esc(warmName(w))}</b> · ${esc(w.d)}</span></label>`).join('')}</div>
     <div class="rl-hint">Swipe up for exercise 1</div>`;
 }
 function endInfo(plan) {
@@ -4083,6 +4251,10 @@ document.addEventListener('click', ev => {
       break;
     }
     case 'rp-react': openReels('view', [viewItem('D_react', 0, 'Mat day · separate from the gym')], 0, 'Reaction drills', null); break;
+    case 'og-how': { const id = b.dataset.ex; openReels('view', [viewItem(id, curPhase(), 'Off-gym · do first')], 0, EX[id].n, null); break; }
+    case 'rp-u3': openReels('view', UPPER3.map(id => viewItem(id, curPhase(), 'Upper 3 · optional')), +b.dataset.n, 'Upper 3 · optional', null); break;
+    case 'ix': openSheet(exIndexHTML(), 'Exercise index'); break;
+    case 'ix-open': { const id = b.dataset.ex; closeSheet(); openReels('view', [viewItem(id, curPhase(), exDaysTxt(id))], 0, EX[id].n, null); break; }
     case 'rp-homelib': openHomeLibrary(b.dataset.d); break;
     case 'change': openChange(); break;
     case 'day-type': {
@@ -4148,7 +4320,7 @@ document.addEventListener('click', ev => {
       const next = nextIdx(); if (next == null) break;
       const sd = sessDoc(next); if (!sd.started) sd.started = todayStr();
       sd.wu = Array.isArray(sd.wu) ? sd.wu : []; sd.wu[+b.dataset.i] = b.checked; touch('s' + next);
-      if (RP.open) updateSegs(); else render();
+      if (RP.open) { updateSegs(); const sec = $('.reel[data-n="0"]', $('#reels')), art = sec && $('.rl-art', sec); if (art && RP.list[0] && RP.list[0].t === 'warm') { art.outerHTML = reelMediaHTML(RP.list[0]); maHydrate(sec); } const inf = sec && $('.rl-info', sec); if (inf) inf.innerHTML = reelInfoHTML(RP.list[0], 0); } else render();
       break;
     }
     case 'meal': toggleDay('m', +b.dataset.i); break;
@@ -4469,7 +4641,7 @@ loadLocal();
 S();
 render();
 connect();
-window.TG = { FIG, drawFrame, poseAt, figSVG, RP, sessionPlan, openSession, PF, pfDraw, pfOpen, pfSteps, MA, maFrame, matSteps, maFig, maBg, maBox, maKeyFor, EX, guideOf, tagsOf, estMinutes, DAYS, maStage };
+window.TG = { FIG, drawFrame, poseAt, figSVG, RP, sessionPlan, openSession, PF, pfDraw, pfOpen, pfSteps, MA, maFrame, matSteps, maFig, maBg, maBox, maKeyFor, EX, guideOf, tagsOf, estMinutes, DAYS, maStage, maCycle, UPPER3, WARM_UP, WARM_LEG, MA_FOR };
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
