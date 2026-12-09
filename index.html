@@ -690,16 +690,21 @@ const PHASES = [
   { name: 'Power', focus: 'Turn strength into speed' },
   { name: 'Transition', focus: 'Mat 3×, gym 2×, then re-test' }
 ];
-const DAY_KEYS = ['A', 'B', 'C', 'D'];
-const TOTAL = 52;
-const weekOf = i => (i < 48 ? Math.floor(i / 4) + 1 : 13 + Math.floor((i - 48) / 2));
+const DAY_KEYS = ['A', 'B', 'C', 'D', 'E'];
+// 5 gym sessions a week for weeks 1–12, then 2 a week in weeks 13–14
+const PW = DAY_KEYS.length, MAIN = 12 * PW, W12 = 11 * PW;
+const TOTAL = MAIN + 4;
+const weekOf = i => (i < MAIN ? Math.floor(i / PW) + 1 : 13 + Math.floor((i - MAIN) / 2));
 const phaseOf = w => (w <= 4 ? 0 : w <= 8 ? 1 : w <= 12 ? 2 : 3);
 const LATE = { gym: [1, 4], mat: [2, 5, 6] };
+// Week starts Sunday: Legs 1 · Chest + Biceps · Back + Triceps · (mat) · Legs 2 + Shoulders · Upper mix · (mat).
+// Tendon work sits on the opposite days: elbows on leg days, knees on upper days, never two days running.
 const DAYS = {
-  A: { s: 'U1', t: 'Upper 1', name: 'Back · Chest · Biceps · Triceps · heavy', items: ['B_bench', 'B_pullup', 'U_cablerow', 'B_inclcurl', 'U_pushdown', 'C_isocurl', 'U_facepull'] },
-  B: { s: 'L1', t: 'Legs 1', name: 'Quads · Posterior chain · Knee tendons', items: ['A_box', 'L_bsq', 'A_tbdl', 'A_bss', 'L_backext', 'A_isoext', 'C_spanish', 'L_slegcurl', 'L_revcrunch'] },
-  C: { s: 'U2', t: 'Upper 2', name: 'Back · Chest · Biceps · Triceps · size', items: ['B_incpress', 'B_latpd', 'U_chestpress', 'B_row', 'U_hammer', 'U_ohext', 'B_wrist', 'U_extrot'] },
-  D: { s: 'L2', t: 'Legs 2', name: 'Deadlift · Hamstrings · Glutes · Knee tendons', items: ['C_broad', 'L_bbdl', 'L_hipthrust', 'L_legpress', 'A_curl', 'L_slowext', 'C_revnordic', 'C_tib', 'L_farmer', 'L_deadbug', 'D_cond'] }
+  A: { s: 'L1', t: 'Legs 1', name: 'Quads · Posterior chain · Elbow tendons', items: ['A_box', 'L_bsq', 'A_tbdl', 'A_bss', 'L_backext', 'L_slegcurl', 'L_revcrunch', 'C_isocurl'] },
+  B: { s: 'C+B', t: 'Chest + Biceps', name: 'Chest · Biceps', items: ['U_epu', 'B_bench', 'B_incpress', 'B_inclcurl', 'U_hammer'] },
+  C: { s: 'B+T', t: 'Back + Triceps', name: 'Back · Triceps · Knee tendons', items: ['B_pullup', 'U_cablerow', 'B_latpd', 'U_pushdown', 'U_ohext', 'U_facepull', 'A_isoext', 'C_revnordic'] },
+  D: { s: 'L2', t: 'Legs 2 + Shoulders', name: 'Deadlift · Hamstrings · Glutes · Shoulders · Elbow tendons', items: ['C_broad', 'L_bbdl', 'L_hipthrust', 'L_legpress', 'A_curl', 'C_tib', 'U_latraise', 'U_extrot', 'C_isocurl', 'B_wrist', 'D_cond'] },
+  E: { s: 'Mix', t: 'Upper mix', name: 'Chest · Back · Triceps · Biceps · Knee tendons', items: ['U_bench2', 'U_chestpress', 'B_row', 'U_pullup2', 'U_pushdown', 'B_inclcurl', 'A_isoext', 'L_farmer'] }
 };
 // optional extra upper day: done when you want, never blocks the plan
 const UPPER3 = ['U_epu', 'U_ohpress', 'U_latraise', 'U_farmer', 'C_cph'];
@@ -733,9 +738,9 @@ const EX = {
     p: same3({ s: 3, r: '10', lo: 10, hi: 10, rir: '2' }),
     how: ['Lie face down with the pad just above your heels.', 'Curl your heels toward your glutes in 2 seconds.', 'Lower slowly over 3 seconds.'],
     avoid: 'Hips lifting off the pad.', why: 'Replaces the Nordic curl: hamstring strength that is safe without a coach.', q: 'lying leg curl form' },
-  A_isoext: { n: 'Isometric leg extension', fig: 'isoext', kind: 'hold', role: 'tendon', rest: 120, clip: ['005_isometric_leg_extension_against_pins'],
-    p: same3({ s: 5, r: '45 s holds', t: 45, note: 'About 70% effort. Knee bent about 60°. 2 min between holds.' }),
-    how: ['Leg extension machine. Set the pad against fixed pins, or hold a heavy weight still.', 'Knee bent about 60°. Push into the pad at about 70% effort.', 'Hold 45 seconds without moving. The timer counts for you.'],
+  A_isoext: { n: 'Isometric leg extension', fig: 'isoext', kind: 'iso', role: 'tendon', clip: ['005_isometric_leg_extension_against_pins'], timer: { reps: 4, on: 3, off: 3, rest: 120, word: 'Push' },
+    p: same3({ s: 4, r: '4 × 3 s holds', note: 'Hard: about 90% effort. Knee bent 60–90°. 2 min between sets.' }),
+    how: ['Leg extension machine with the pad against fixed pins, so it cannot move.', 'Knee bent 60–90°. Push into the pad as hard as you can, about 90%.', '3 s push, 3 s relax, 4 times = 1 set. The timer counts for you.'],
     avoid: 'Jerking into the pad. Ramp up smoothly, then hold hard.', why: 'Heavy holds are the protocol behind the tendon work in this plan.', q: 'isometric leg extension patellar tendon' },
   A_pallof: { n: 'Pallof press', fig: 'pallof', kind: 'lift', role: 'trunk', inc: 2.5, clip: ['006_pallof_press'],
     p: [{ s: 3, r: '10 / side', lo: 10, hi: 10, rir: '2' }, { s: 3, r: '12 / side', lo: 12, hi: 12, rir: '2' }, { s: 3, r: '12 / side', lo: 12, hi: 12, rir: '2' }],
@@ -798,6 +803,14 @@ const EX = {
     p: [{ s: 3, r: '8–10', lo: 8, hi: 10, rir: '2' }, { s: 3, r: '6–8', lo: 6, hi: 8, rir: '2' }, { s: 3, r: '6–8', lo: 6, hi: 8, rir: '1–2' }],
     how: ['Set the seat so the handles start level with your shoulders. Back flat on the pad.', 'Press up until your arms are straight.', 'Lower slowly back to shoulder level.'],
     avoid: 'Arching your back off the pad.', why: 'Shoulder size and pressing strength, with the machine keeping it steady.', q: 'machine shoulder press form' },
+  U_bench2: { n: 'Bench press (lighter)', fig: 'bench', kind: 'lift', role: 'acc', inc: 2.5, clip: ['009_bench_press'],
+    p: same3({ s: 3, r: '8–10', lo: 8, hi: 10, rir: '2–3', note: 'Lighter than Monday: about 85% of Monday’s weight.' }),
+    how: ['Same setup as Monday: feet planted, shoulder blades squeezed.', 'Lower the bar to your mid-chest.', 'Press up smooth. Leave 2–3 reps in the tank.'],
+    avoid: 'Going to failure. This is the second, lighter chest day.', why: 'Second chest session of the week, with practice for your bench test.', q: 'bench press form' },
+  U_pullup2: { n: 'Pull-up (second day)', fig: 'pullup', kind: 'reps', role: 'acc', clip: ['010_pull_up'],
+    p: same3({ s: 3, r: '1 short of max', note: 'Bodyweight only, even when Tuesday is weighted.' }),
+    how: ['Hang with straight arms, hands just wider than shoulders.', 'Pull your chest to the bar.', 'Lower all the way down under control.'],
+    avoid: 'Half reps.', why: 'Second back session of the week.', q: 'pull up form' },
   U_epu: { n: 'Explosive push-up', fig: 'clappush', kind: 'reps', role: 'power',
     p: same3({ s: 3, r: '5 reps', note: 'Full rest. Every rep as fast as you can.' }),
     how: ['Push-up position, hands under your shoulders.', 'Lower to an inch off the floor.', 'Push so hard your hands leave the floor. Land soft and go again.'],
@@ -923,8 +936,8 @@ const EX = {
     p: [{ s: 2, r: '20 s / side', t: 20 }, { s: 3, r: '20 s / side', t: 20 }, { s: 3, r: '25 s / side', t: 25 }],
     how: ['Side plank with your top leg on a bench.', 'Straight line from shoulder to ankle.', 'Hold, then switch sides.'],
     avoid: 'Hips sagging, or the bottom leg touching down to help.', why: 'Strong inner thighs protect against groin strains.', q: 'copenhagen plank' },
-  C_isocurl: { n: 'Isometric curl against pins', fig: 'isocurl', kind: 'iso', role: 'tendon', clip: ['028_isometric_curl_against_pins'], timer: { reps: 4, on: 3, off: 3, rest: 90, word: 'Curl' },
-    p: same3({ s: 3, r: '4 × 3 s holds', note: '85–90% effort, 3 s on / 3 s off.' }),
+  C_isocurl: { n: 'Isometric curl against pins', fig: 'isocurl', kind: 'iso', role: 'tendon', clip: ['028_isometric_curl_against_pins'], timer: { reps: 4, on: 3, off: 3, rest: 120, word: 'Curl' },
+    p: same3({ s: 4, r: '4 × 3 s holds', note: 'Hard: about 90% effort, 3 s on / 3 s off, 2 min between sets.' }),
     how: ['Bar under the safety pins, elbows at 90°.', 'Curl up into the pins hard for 3 seconds, relax 3 seconds.', 'Four pushes make one set.'],
     avoid: 'Leaning back or shrugging.', why: 'Heavy holds for the elbow tendons.', q: 'isometric bicep curl pins' },
   C_sled: { n: 'Sled push', fig: 'sled', kind: 'dist', role: 'acc', clip: ['029_sled_push'],
@@ -999,7 +1012,7 @@ const MEALS = [
 const WARM_UP = [{ id: 'W_pullapart', d: '2 × 15' }, { id: 'W_scappush', d: '2 × 10' }, { id: 'W_wallslide', d: '2 × 10' }, { id: 'W_passthru', d: '2 × 10' }, { id: null, n: 'Ramp-up sets of your first lift', d: '2 light sets' }];
 const WARM_LEG = [{ id: 'OG_hipflex', n: 'Half-kneeling hip flexor stretch + glute squeeze', d: '2 × 30 s per side' }, { id: 'W_bridge', d: '2 × 12' }, { id: 'L_deadbug', d: '2 × 8 per side' }, { id: 'W_legswing', d: '10 each way' }, { id: null, n: 'Ramp-up sets of your first lift', d: '2 light sets' }];
 const WARMUP = WARM_LEG.map(w => w.n || w.id);
-function warmFor(plan) { return plan && (plan.dk === 'A' || plan.dk === 'C' || /Test day 2|Re-test 2/.test(plan.title || '')) ? WARM_UP : WARM_LEG; }
+function warmFor(plan) { return plan && (['B', 'C', 'E'].includes(plan.dk) || /Test day 2|Re-test 2|Light upper/.test(plan.title || '')) ? WARM_UP : WARM_LEG; }
 function warmName(w) { return w.n || (EX[w.id] && EX[w.id].n) || ''; }
 const RED_FLAGS = ['Sharp joint pain', 'Pain above 3/10 the next morning', 'Elbow or knee pain that gets worse week to week', 'Numbness or pins and needles in the hands', 'Neck pain or headaches after neck work', 'Chest pain or breathlessness'];
 const vidUrl = (c, real) => 'v/' + c + (real ? '_r' : '_s') + '.mp4';
@@ -2278,6 +2291,8 @@ Object.assign(G, {
   W_legswing: { mus: 'Loosens your hips and the back of your legs.', steps: ['Stand side-on to a wall and hold it.', 'Swing the outside leg forward and back.', 'Keep it relaxed. Go a little higher each time.', '10 swings, then switch legs.'] }
 });
 Object.assign(MT, { U_epu: 'Chest · Triceps · Speed', L_backext: 'Glutes · Hamstrings', L_revcrunch: 'Lower abs · Pelvic tilt', L_deadbug: 'Deep abs · Pelvic tilt', OG_hipflex: 'Hip flexors · Glutes', W_pullapart: 'Upper back', W_scappush: 'Shoulder blades', W_wallslide: 'Shoulders', W_passthru: 'Shoulders · Chest', W_bridge: 'Glutes', W_legswing: 'Hips' });
+Object.assign(G_ALIAS, { U_bench2: 'B_bench', U_pullup2: 'B_pullup' });
+Object.assign(MT, { U_bench2: 'Chest · Triceps · Shoulders', U_pullup2: 'Lats · Upper back · Biceps' });
 
 /* ================= storage + sync ================= */
 const LS_KEY = 'tigerCoach:v1';
@@ -2288,7 +2303,7 @@ function loadLocal() { try { const raw = localStorage.getItem(LS_KEY); if (raw) 
 function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(store.docs)); } catch (e) { /* storage unavailable */ } }
 function S() {
   const st = store.docs.state || (store.docs.state = {});
-  if (!Array.isArray(st.days)) st.days = [1, 2, 4, 5];
+  if (!Array.isArray(st.days)) st.days = [0, 1, 2, 4, 5];
   if (!Array.isArray(st.mat)) st.mat = [3, 6].filter(d => !st.days.includes(d));
   if (!st.done || typeof st.done !== 'object') st.done = {};
   if (!st.skip || typeof st.skip !== 'object') st.skip = {};
@@ -2384,9 +2399,9 @@ document.addEventListener('focusout', () => setTimeout(() => {
 /* ================= program logic ================= */
 const rirMid = s => { const m = String(s == null ? '2' : s).match(/(\d+)(?:\s*[–-]\s*(\d+))?/); if (!m) return 2; return m[2] ? (+m[1] + +m[2]) / 2 : +m[1]; };
 function firstSession() { const st = S(); for (let i = 0; i < TOTAL; i++) if (!st.done[i]) return i; return null; }
-// Sessions are grouped by week: weeks 1–12 have 4, weeks 13–14 have 2. You can pick any session left in the current week.
-const blockOf = i => (i < 48 ? Math.floor(i / 4) : 12 + Math.floor((i - 48) / 2));
-const blockIdxs = b => (b < 12 ? [0, 1, 2, 3].map(k => b * 4 + k) : [0, 1].map(k => 48 + (b - 12) * 2 + k));
+// Sessions are grouped by week: weeks 1–12 have PW, weeks 13–14 have 2. You can pick any session left in the current week.
+const blockOf = i => (i < MAIN ? Math.floor(i / PW) : 12 + Math.floor((i - MAIN) / 2));
+const blockIdxs = b => (b < 12 ? DAY_KEYS.map((_, k) => b * PW + k) : [0, 1].map(k => MAIN + (b - 12) * 2 + k));
 function nextIdx() {
   const st = S(), f = firstSession();
   if (f == null) return null;
@@ -2394,7 +2409,7 @@ function nextIdx() {
   if (pk != null && !st.done[pk] && blockOf(pk) === blockOf(f)) return pk;
   return f;
 }
-const HEAVY_LEGS = ['B', 'D'];
+const HEAVY_LEGS = ['A', 'D'];
 // Can this session be done today without hurting the plan? Returns null when fine, or the reason when not.
 function pickBlock(idx) {
   const st = S();
@@ -2407,12 +2422,12 @@ function pickBlock(idx) {
     const ydone = Object.keys(st.done).find(i => st.done[i] === y && !st.skip[i]);
     if (ydone != null) {
       const yp = sessionPlan(+ydone);
-      if (yp.dk && HEAVY_LEGS.includes(yp.dk) && yp.dk !== p.dk) return `You did ${DAYS[yp.dk].t} yesterday. Legs 1 and Legs 2 back to back won’t let your legs recover. Do an upper day today.`;
+      if (yp.dk && HEAVY_LEGS.includes(yp.dk) && yp.dk !== p.dk) return `You did ${DAYS[yp.dk].t} yesterday. Two leg days back to back won’t let your legs recover. Do an upper day today.`;
     }
   }
   return null;
 }
-const isLate = i => i != null && i >= 48;
+const isLate = i => i != null && i >= MAIN;
 function gymDays(i) { return isLate(i) ? LATE.gym : S().days; }
 function matDays(i) { return isLate(i) ? LATE.mat : S().mat; }
 const FB = [
@@ -2454,20 +2469,21 @@ function sessionPlan(idx) {
     plan.items.push({ key: ia, id: ia, base: b.id, r: { sets: b.s, r: b.r, lo: b.lo, hi: b.hi, rir: b.rir, notes: b.note ? [b.note] : [], wf: 1 } });
   };
   if (isLate(idx)) {
-    const k = idx - 48;
+    const k = idx - MAIN;
     if (k === 2) { plan.title = 'Re-test 1'; plan.name = 'Jumps, reaction, deadlift'; plan.kind = 'test'; ['broad', 'vert', 'ruler', 'tbdl'].forEach(addTest); addFB(FB[3]); addFB(FB[4]); }
     else if (k === 3) { plan.title = 'Re-test 2'; plan.name = 'Upper body and engine'; plan.kind = 'test'; ['epu', 'bench', 'pullups', 'hang', 'row5'].forEach(addTest); }
     else { plan.title = 'Full body ' + (k + 1); plan.name = 'Keep your strength while the mat comes first'; FB.forEach(addFB); }
     return plan;
   }
-  const dk = DAY_KEYS[idx % 4];
+  const dk = DAY_KEYS[idx % PW];
   if (week === 12) {
-    const p = idx - 44;
+    const p = idx - W12;
     f.early = false; f.deload = false;
     if (p === 0) { plan.title = 'Test day 1'; plan.name = 'Jumps, reaction, deadlift'; plan.kind = 'test'; ['broad', 'vert', 'ruler', 'tbdl'].forEach(addTest); add('A_neck'); }
     else if (p === 1) { plan.title = 'Test day 2'; plan.name = 'Upper body tests'; plan.kind = 'test'; ['epu', 'bench', 'pullups', 'hang'].forEach(addTest); }
-    else if (p === 2) { plan.title = 'Light day'; plan.name = 'Upper 2 at half the sets'; plan.kind = 'light'; DAYS.C.items.forEach(id => add(id, { light: true })); }
-    else { plan.title = 'Test day 4'; plan.name = 'Conditioning test'; plan.kind = 'test'; addTest('row5'); add('MOB'); }
+    else if (p === 2) { plan.title = 'Light upper'; plan.name = 'Upper mix at half the sets'; plan.kind = 'light'; DAYS.E.items.forEach(id => add(id, { light: true })); }
+    else if (p === 3) { plan.title = 'Light legs'; plan.name = 'Legs 1 at half the sets'; plan.kind = 'light'; DAYS.A.items.forEach(id => add(id, { light: true })); }
+    else { plan.title = 'Test day 3'; plan.name = 'Conditioning test'; plan.kind = 'test'; addTest('row5'); add('MOB'); }
     return plan;
   }
   plan.dk = dk;
@@ -2476,15 +2492,15 @@ function sessionPlan(idx) {
   const day = store.docs['d' + todayStr()];
   plan.autoBad = !!(day && day.sl != null && day.sl > 0 && day.sl < 6);
   f.bad = sd && sd.bad != null ? !!sd.bad : plan.autoBad;
-  if (idx === 0) ['epu', 'pullups'].forEach(addTest);
-  if (idx === 1) ['broad', 'vert', 'ruler'].forEach(addTest);
+  if (idx === 0) ['broad', 'vert', 'ruler'].forEach(addTest);
+  if (idx === 2) ['epu', 'pullups'].forEach(addTest);
   for (const id of DAYS[dk].items) {
     if (id === 'D_cond') {
       if (idx === 3) { addTest('row5'); continue; }
       if (!(sd && sd.fin)) { plan.finOff = true; continue; }
     }
-    if (idx === 9 && id === 'A_tbdl') { addTest('tbdl'); add(id, { minusOne: true }); continue; }
-    if (idx === 8 && id === 'B_bench') { addTest('bench'); add(id, { minusOne: true }); continue; }
+    if (idx === 2 * PW && id === 'A_tbdl') { addTest('tbdl'); add(id, { minusOne: true }); continue; }
+    if (idx === 2 * PW + 1 && id === 'B_bench') { addTest('bench'); add(id, { minusOne: true }); continue; }
     add(id);
   }
   if (idx === 2) addTest('hang');
@@ -2500,7 +2516,7 @@ function lastLog(id, beforeIdx) {
     if (!rec || !Array.isArray(rec.sets)) continue;
     const sets = rec.sets.filter(x => x && x.d && x.kg > 0 && x.r > 0);
     if (!sets.length) continue;
-    const w = weekOf(i), light = w === 4 || w === 8 || i === 46;
+    const w = weekOf(i), light = w === 4 || w === 8 || i === W12 + 2 || i === W12 + 3;
     if (!light) return { i, sets, rir: rec.rir };
     if (!fallback) fallback = { i, sets, rir: rec.rir };
   }
@@ -2523,7 +2539,7 @@ function suggest(id, idx, r) {
   if (w > lastKg * 1.1) w = Math.floor(lastKg * 1.1 / step) * step;
   return { kg: Math.max(step, w), lastKg, last };
 }
-const testKeyFor = idx => (idx == null ? 'f' : idx >= 48 ? 'f' : idx >= 44 ? 'e' : 's');
+const testKeyFor = idx => (idx == null ? 'f' : idx >= MAIN ? 'f' : idx >= W12 ? 'e' : 's');
 function testVal(t, idx) { const st = S(); const o = st.tests[t]; return o ? o[testKeyFor(idx)] : null; }
 function itemRec(idx, key) { const sd = store.docs['s' + idx]; return (sd && sd.ex && sd.ex[key]) || null; }
 function setsDone(idx, it) { const rec = itemRec(idx, it.key); return rec && rec.sets ? rec.sets.slice(0, it.r.sets).filter(x => x && x.d).length : 0; }
@@ -2720,12 +2736,12 @@ function timerBtn(it) {
 }
 /* ---- plan view ---- */
 function weekPattern(gym, mat) {
-  const order = [1, 2, 3, 4, 5, 6, 0];
+  const order = [0, 1, 2, 3, 4, 5, 6];
   let k = 0;
   return order.map(d => {
     let what = 'Rest', cls = 'rest';
     if (mat.includes(d)) { what = 'Mat'; cls = 'mat'; }
-    else if (gym.includes(d)) { what = gym.length === 4 ? DAYS[DAY_KEYS[k++]].s : 'Gym'; cls = 'gym'; }
+    else if (gym.includes(d)) { what = gym.length === PW ? DAYS[DAY_KEYS[k++]].s : 'Gym'; cls = 'gym'; }
     return `<div class="wd ${cls}"><span>${DOWS[d]}</span><b>${what}</b></div>`;
   }).join('');
 }
@@ -2733,7 +2749,6 @@ function weekPattern(gym, mat) {
 function exDaysTxt(id) {
   const where = [];
   for (const k of DAY_KEYS) if (DAYS[k].items.includes(id)) where.push(DAYS[k].t);
-  if (UPPER3.includes(id)) where.push('Upper 3');
   if (WARM_UP.some(w => w.id === id)) where.push('Upper warm-up');
   if (WARM_LEG.some(w => w.id === id)) where.push('Leg warm-up');
   if (id === 'OG_hipflex' || id === 'A_neck') where.push('Off-gym');
@@ -2741,7 +2756,7 @@ function exDaysTxt(id) {
 }
 function exIndexHTML() {
   const groups = DAY_KEYS.map(k => [`${DAYS[k].t} · ${DAYS[k].name}`, DAYS[k].items.filter(id => id !== 'D_cond')])
-    .concat([['Upper 3 · optional', UPPER3], ['Upper warm-up', WARM_UP.filter(w => w.id).map(w => w.id)], ['Leg warm-up', WARM_LEG.filter(w => w.id).map(w => w.id)], ['Off-gym', ['OG_hipflex', 'A_neck']]]);
+    .concat([['Upper warm-up', WARM_UP.filter(w => w.id).map(w => w.id)], ['Leg warm-up', WARM_LEG.filter(w => w.id).map(w => w.id)], ['Off-gym', ['OG_hipflex', 'A_neck']]]);
   const n = new Set(groups.flatMap(g => g[1])).size;
   const rows = ids => ids.map(id => { const e = EX[id], k = maKeyFor(id, e.fig);
     return `<button class="ixrow" data-act="ix-open" data-ex="${id}"><span class="ixfig">${k ? maStill(k) : ''}</span><span class="ixt"><b>${esc(e.n)}</b><small>${esc(tagsOf(id) || '')}</small><small class="ixd">${esc(exDaysTxt(id))}</small></span><span aria-hidden="true">›</span></button>`; }).join('');
@@ -2755,10 +2770,10 @@ function viewPlan() {
   let rows = '';
   for (let w = 1; w <= 14; w++) {
     let chips = '';
-    const idxs = w <= 12 ? [0, 1, 2, 3].map(k => (w - 1) * 4 + k) : [0, 1].map(k => 48 + (w - 13) * 2 + k);
+    const idxs = w <= 12 ? DAY_KEYS.map((_, k) => (w - 1) * PW + k) : [0, 1].map(k => MAIN + (w - 13) * 2 + k);
     idxs.forEach((i, k) => {
       const d = st.done[i];
-      const lab = w === 12 ? ['T1', 'T2', 'L', 'T4'][k] : w === 13 ? 'F' + (k + 1) : w === 14 ? 'R' + (k + 1) : DAYS[DAY_KEYS[k]].s;
+      const lab = w === 12 ? ['T1', 'T2', 'LU', 'LL', 'T3'][k] : w === 13 ? 'F' + (k + 1) : w === 14 ? 'R' + (k + 1) : DAYS[DAY_KEYS[k]].s;
       chips += `<button class="pc${d ? ' done' : i === next ? ' next' : ''}" data-act="prev" data-i="${i}" aria-label="Week ${w}, ${w <= 11 ? DAYS[DAY_KEYS[k]].t : lab}${d ? ', done' : i === next ? ', next' : ''}">${lab}</button>`;
     });
     const tag = w === 4 || w === 8 ? 'Deload' : w === 12 ? 'Test week' : w === 14 ? 'Re-test' : w <= 2 ? '3 in the tank' : '';
@@ -2774,10 +2789,10 @@ function viewPlan() {
     }).join('');
     return `<section class="card"><div class="card-top"><h3>${DAYS[dk].t} · ${esc(DAYS[dk].name)}</h3><button class="btn sm ghost" data-act="rp-lib" data-d="${dk}">Watch all</button></div><div class="libs">${items}</div></section>`;
   }).join('');
-  return heroHTML('Your 14 weeks', 'The plan', `${doneCount} of ${TOTAL} gym sessions done`, '4 gym days + 2 mat sessions a week. Tap a session or an exercise.', null) +
+  return heroHTML('Your 14 weeks', 'The plan', `${doneCount} of ${TOTAL} gym sessions done`, '5 gym days + 2 mat days a week. Tap a session or an exercise.', null) +
     `<section class="card ixcard"><div class="card-top"><h3>Exercise index</h3><button class="btn sm pri" data-act="ix">Open</button></div><p class="small muted" style="margin:0">Every exercise with its animation, muscles and how to do it.</p></section>` +
     `<section class="card"><h3>Your week</h3><div class="week7">${weekPattern(st.days, st.mat)}</div>
-      <p class="small muted" style="margin-top:8px"><b>U1, U2</b> = Upper 1 and 2: chest, back, shoulders, arms. <b>L1, L2</b> = Legs 1 (quads) and Legs 2 (hamstrings and glutes). Every muscle twice a week.</p>
+      <p class="small muted" style="margin-top:8px"><b>L1</b> Legs 1 (quads) · <b>C+B</b> Chest + Biceps · <b>B+T</b> Back + Triceps · <b>L2</b> Legs 2 + Shoulders · <b>Mix</b> Upper mix. Every muscle twice a week. Tendon work sits on the opposite days: elbows on leg days, knees on upper days.</p>
       <p class="small muted" style="margin-top:10px">Weeks 13–14: mat 3× a week, gym 2× full body.</p><div class="week7">${weekPattern(LATE.gym, LATE.mat)}</div></section>
     <section class="card"><h3>Phases</h3><div class="phs">
       <div><b>Weeks 1–4 · Rebuild</b><span>6–8 reps. Weeks 1–2 leave 3 in the tank, weeks 3–4 RIR 2–3.</span></div>
@@ -2822,7 +2837,7 @@ function viewSetup() {
   const order = [1, 2, 3, 4, 5, 6, 0];
   const gym = order.map(d => `<button class="chip${st.days.includes(d) ? ' on' : ''}" data-act="day" data-d="${d}" aria-pressed="${st.days.includes(d)}">${DOWS[d]}</button>`).join('');
   const mat = order.map(d => `<button class="chip${st.mat.includes(d) ? ' on' : ''}" data-act="matday" data-d="${d}" aria-pressed="${st.mat.includes(d)}">${DOWS[d]}</button>`).join('');
-  const warn = st.days.length !== 4 || st.mat.length !== 2 ? `<p class="small" style="color:var(--warn)">The plan is built for 4 gym days and 2 mat days. You have ${st.days.length} and ${st.mat.length}.</p>` : '<p class="small muted">A day can’t be both. Weeks 13–14 switch to gym Mon + Thu, mat Tue, Fri and Sat.</p>';
+  const warn = st.days.length !== PW || st.mat.length !== 2 ? `<p class="small" style="color:var(--warn)">The plan is built for 5 gym days and 2 mat days. You have ${st.days.length} and ${st.mat.length}.</p>` : '<p class="small muted">A day can’t be both. Weeks 13–14 switch to gym Mon + Thu, mat Tue, Fri and Sat.</p>';
   return heroHTML('Make it yours', 'Setup', 'Days, sound and backup', '', null) +
     `<section class="card"><h3>Gym days</h3><div class="days">${gym}</div><h3 style="margin-top:14px">Mat days</h3><div class="days">${mat}</div>${warn}</section>
     <section class="card"><h3>Videos</h3><div class="chips"><button class="chip${!st.real ? ' on' : ''}" data-act="real" data-v="0" aria-pressed="${!st.real}">Slow motion</button><button class="chip${st.real ? ' on' : ''}" data-act="real" data-v="1" aria-pressed="${!!st.real}">Real speed</button></div><p class="small muted" style="margin-top:8px">How reels start. You can switch on any reel.</p></section>
@@ -2911,7 +2926,7 @@ function viewTodayInner() {
   const d = store.docs['d' + today] || {};
   const inProgress = !!(sd && sd.started === today);
   const lab = 'Today · ' + DOWN[dow];
-  const legOf = i => { const p = sessionPlan(i); return p.dk === 'B' || p.dk === 'D'; };
+  const legOf = i => { const p = sessionPlan(i); return HEAVY_LEGS.includes(p.dk); };
   const og = (k, i) => offGymCard(k, i != null && legOf(i));
   if (doneToday != null && !ui.force && !inProgress) return og('done', +doneToday) + viewDone(+doneToday, next, lab);
   if (inProgress || ui.force || d.asGym) return og('gym', next) + viewSession(next, lab);
@@ -2948,9 +2963,9 @@ function viewRest(next, dow, lab) {
   const between = tr.includes((dow + 6) % 7) && tr.includes((dow + 1) % 7);
   const d = store.docs['d' + todayStr()] || {};
   const notes = [];
-  if (!st.days.length) notes.push({ k: 'warn', t: 'No gym days set', h: 'Pick your 4 gym days and 2 mat days in Setup.<div class="row-btns"><a class="btn sm" href="#setup">Open Setup</a></div>' });
+  if (!st.days.length) notes.push({ k: 'warn', t: 'No gym days set', h: 'Pick your 5 gym days and 2 mat days in Setup.<div class="row-btns"><a class="btn sm" href="#setup">Open Setup</a></div>' });
   return todayCard({ lab, title: 'Rest day', sub: d.restToday ? 'You chose to rest today. Your session waits.' : 'No training. Eat, sleep, recover.', tags: [[nextLine(next, dow).replace('Next gym session: ', 'Next: '), '']] }) +
-    notesHTML(notes) + upper3Card() + calCard() + basicsCard() + (between || d.restToday ? topupTiles() : '');
+    notesHTML(notes) + calCard() + basicsCard() + (between || d.restToday ? topupTiles() : '');
 }
 function matTiles(keys) {
   return keys.map(k => {
